@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart World Clock</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            overflow: hidden;
+            color: white;
+            background-color: #111; /* Simple clean background */
+        }
+
+        .container {
+            text-align: center;
+        }
+
+        .ist-label {
+            font-size: 40px;
+            font-weight: bold;
+        }
+
+        .ist-time {
+            font-size: 80px;
+            font-weight: bold;
+        }
+
+        .usa-container {
+            margin-top: 1cm;
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            font-size: 22px;
+        }
+
+        .zone {
+            text-align: center;
+        }
+
+        .label {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .alert-box {
+            margin-top: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #00ffcc;
+        }
+
+        /* Scrolling Holiday Bar */
+        .festival-bar {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: #222;
+            padding: 10px 0;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .festival-text {
+            display: inline-block;
+            padding-left: 100%;
+            animation: scroll 30s linear infinite;
+            font-size: 20px;
+        }
+
+        .festival-bar:hover .festival-text {
+            animation-play-state: paused;
+        }
+
+        @keyframes scroll {
+            from { transform: translateX(0); }
+            to { transform: translateX(-100%); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="ist-label">IST</div>
+    <div class="ist-time" id="istClock"></div>
+
+    <div class="usa-container">
+        <div class="zone">
+            <div class="label">Eastern</div>
+            <div id="eastern"></div>
+        </div>
+        <div class="zone">
+            <div class="label">Central</div>
+            <div id="central"></div>
+        </div>
+        <div class="zone">
+            <div class="label">Mountain</div>
+            <div id="mountain"></div>
+        </div>
+        <div class="zone">
+            <div class="label">Pacific</div>
+            <div id="pacific"></div>
+        </div>
+    </div>
+
+    <div class="alert-box" id="alertBox"></div>
+</div>
+
+<div class="festival-bar">
+    <div class="festival-text">
+        Jan 1 - New Year’s Day | Jan 19 - Martin Luther King Jr. Day |
+        Feb 16 - Presidents’ Day | May 25 - Memorial Day |
+        Jun 19 - Juneteenth | Sep 7 - Labor Day |
+        Oct 12 - Columbus Day | Nov 11 - Veterans Day |
+        Nov 26 - Thanksgiving | Dec 25 - Christmas Day |
+        Mar 4 - Holi
+    </div>
+</div>
+
+<script>
+
+const holidays = [
+    { month: 0, day: 1, name: "New Year’s Day" },
+    { month: 0, day: 19, name: "Martin Luther King Jr. Day" },
+    { month: 1, day: 16, name: "Presidents’ Day" },
+    { month: 4, day: 25, name: "Memorial Day" },
+    { month: 5, day: 19, name: "Juneteenth" },
+    { month: 8, day: 7, name: "Labor Day" },
+    { month: 9, day: 12, name: "Columbus Day" },
+    { month: 10, day: 11, name: "Veterans Day" },
+    { month: 10, day: 26, name: "Thanksgiving" },
+    { month: 11, day: 25, name: "Christmas Day" },
+    { month: 2, day: 4, name: "Holi" }
+];
+
+function updateClocks() {
+    const options = {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+    };
+
+    document.getElementById("istClock").innerText =
+        new Date().toLocaleTimeString("en-IN", { ...options, timeZone: "Asia/Kolkata" });
+
+    document.getElementById("eastern").innerText =
+        new Date().toLocaleTimeString("en-US", { ...options, timeZone: "America/New_York" });
+
+    document.getElementById("central").innerText =
+        new Date().toLocaleTimeString("en-US", { ...options, timeZone: "America/Chicago" });
+
+    document.getElementById("mountain").innerText =
+        new Date().toLocaleTimeString("en-US", { ...options, timeZone: "America/Denver" });
+
+    document.getElementById("pacific").innerText =
+        new Date().toLocaleTimeString("en-US", { ...options, timeZone: "America/Los_Angeles" });
+}
+
+function checkHoliday() {
+    const today = new Date();
+    const tomorrow = new Date();
+    tomorrow.setDate(today.getDate() + 1);
+
+    const alertBox = document.getElementById("alertBox");
+    alertBox.innerText = "";
+
+    holidays.forEach(h => {
+        if (today.getMonth() === h.month && today.getDate() === h.day) {
+            alertBox.innerText = "Happy " + h.name + "! 🎉";
+        }
+    });
+
+    holidays.forEach(h => {
+        if (tomorrow.getMonth() === h.month && tomorrow.getDate() === h.day) {
+            alertBox.innerText = "Tomorrow is " + h.name + "! 🎉";
+        }
+    });
+
+    if (tomorrow.getDay() === 6 || tomorrow.getDay() === 0) {
+        alertBox.innerText = "Tomorrow is Weekend! 🎉";
+    }
+}
+
+setInterval(updateClocks, 1000);
+updateClocks();
+checkHoliday();
+
+</script>
+
+</body>
+</html>
